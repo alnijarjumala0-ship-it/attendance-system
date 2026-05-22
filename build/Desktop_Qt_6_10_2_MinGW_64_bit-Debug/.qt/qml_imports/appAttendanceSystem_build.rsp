@@ -1,0 +1,14 @@
+-rootPath
+C:/Users/user/OneDrive/Documents/AttendanceSystem
+-cmake-output
+-output-file
+C:/Users/user/OneDrive/Documents/AttendanceSystem/build/Desktop_Qt_6_10_2_MinGW_64_bit-Debug/.qt/qml_imports/appAttendanceSystem_build.cmake
+-importPath
+C:/Users/user/OneDrive/Documents/AttendanceSystem/build/Desktop_Qt_6_10_2_MinGW_64_bit-Debug
+-importPath
+C:/Users/user/OneDrive/Documents/AttendanceSystem/build/Desktop_Qt_6_10_2_MinGW_64_bit-Debug/AttendanceSystem
+-importPath
+C:/Qt_new/6.10.2/mingw_64/qml
+-qrcFiles
+C:/Users/user/OneDrive/Documents/AttendanceSystem/build/Desktop_Qt_6_10_2_MinGW_64_bit-Debug/.qt/rcc/qmake_AttendanceSystem.qrc
+C:/Users/user/OneDrive/Documents/AttendanceSystem/build/Desktop_Qt_6_10_2_MinGW_64_bit-Debug/.qt/rcc/appAttendanceSystem_raw_qml_0.qrc

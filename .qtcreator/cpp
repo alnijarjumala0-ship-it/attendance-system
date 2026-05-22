@@ -1,0 +1,160 @@
+#include <QApplication>
+#include <QMainWindow>
+#include <QVBoxLayout>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QLineEdit>
+#include <QPushButton>
+#include <QTextEdit>
+#include <QGroupBox>
+#include <QComboBox>
+#include <QFont>
+#include <QFrame>
+#include <QSqlDatabase>
+#include <QSqlQuery>
+#include <QSqlError>
+#include <QDateTime>
+
+class AttendanceWindow : public QMainWindow {
+    Q_OBJECT
+
+    // UI Elements
+    QLineEdit *inputStudentID, *inputStudentName, *inputSearchID;
+    QComboBox *statusCombo;
+    QTextEdit *outputText;
+
+public:
+    AttendanceWindow(QWidget *parent = nullptr) : QMainWindow(parent) {
+        setWindowTitle("Attendance Management System");
+        resize(700, 650);
+
+        QWidget *centralWidget = new QWidget(this);
+        setCentralWidget(centralWidget);
+        QVBoxLayout *mainLayout = new QVBoxLayout(centralWidget);
+
+        QLabel *titleLabel = new QLabel("Attendance Management System");
+        titleLabel->setFont(QFont("Arial", 16, QFont::Bold));
+        titleLabel->setAlignment(Qt::AlignCenter);
+        mainLayout->addWidget(titleLabel);
+
+        // --- Mark Attendance Group ---
+        QGroupBox *markGroup = new QGroupBox("Mark Attendance");
+        QVBoxLayout *markLayout = new QVBoxLayout(markGroup);
+
+        inputStudentID = new QLineEdit();
+        inputStudentName = new QLineEdit();
+        statusCombo = new QComboBox();
+        statusCombo->addItems({"Present", "Absent"});
+
+        markLayout->addWidget(new QLabel("Student ID:"));
+        markLayout->addWidget(inputStudentID);
+        markLayout->addWidget(new QLabel("Student Name:"));
+        markLayout->addWidget(inputStudentName);
+        markLayout->addWidget(new QLabel("Status:"));
+        markLayout->addWidget(statusCombo);
+
+        QHBoxLayout *btnLayout = new QHBoxLayout();
+        QPushButton *btnMark = new QPushButton("Mark Attendance");
+        QPushButton *btnClear = new QPushButton("Clear");
+        btnLayout->addWidget(btnMark);
+        btnLayout->addWidget(btnClear);
+        markLayout->addLayout(btnLayout);
+        mainLayout->addWidget(markGroup);
+
+        // --- Search Group ---
+        QGroupBox *searchGroup = new QGroupBox("Search Attendance");
+        QHBoxLayout *searchLayout = new QHBoxLayout(searchGroup);
+        inputSearchID = new QLineEdit();
+        QPushButton *btnSearch = new QPushButton("Search");
+        searchLayout->addWidget(new QLabel("Search ID:"));
+        searchLayout->addWidget(inputSearchID);
+        searchLayout->addWidget(btnSearch);
+        mainLayout->addWidget(searchGroup);
+
+        // --- Output Section ---
+        outputText = new QTextEdit();
+        outputText->setReadOnly(true);
+        mainLayout->addWidget(new QLabel("Attendance Records:"));
+        mainLayout->addWidget(outputText);
+
+        QPushButton *btnViewAll = new QPushButton("View All Records");
+        mainLayout->addWidget(btnViewAll);
+
+        // --- Connect Signals ---
+        connect(btnMark, &QPushButton::clicked, this, &AttendanceWindow::onMarkAttendance);
+        connect(btnClear, &QPushButton::clicked, this, &AttendanceWindow::onClear);
+        connect(btnSearch, &QPushButton::clicked, this, &AttendanceWindow::onSearch);
+        connect(btnViewAll, &QPushButton::clicked, this, &AttendanceWindow::onViewAll);
+
+        initDatabase();
+    }
+
+private slots:
+    void initDatabase() {
+        QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE");
+        db.setDatabaseName("attendance.db");
+        if (!db.open()) {
+            outputText->append("Database Error: " + db.lastError().text());
+        } else {
+            QSqlQuery query;
+            query.exec("CREATE TABLE IF NOT EXISTS attendance ("
+                       "id TEXT PRIMARY KEY, name TEXT, status TEXT, timestamp DATETIME)");
+        }
+    }
+
+    void onMarkAttendance() {
+        if (inputStudentID->text().isEmpty() || inputStudentName->text().isEmpty()) {
+            outputText->append("Error: Fill all fields.");
+            return;
+        }
+        QSqlQuery query;
+        query.prepare("INSERT OR REPLACE INTO attendance (id, name, status, timestamp) "
+                      "VALUES (:id, :name, :status, :time)");
+        query.bindValue(":id", inputStudentID->text());
+        query.bindValue(":name", inputStudentName->text());
+        query.bindValue(":status", statusCombo->currentText());
+        query.bindValue(":time", QDateTime::currentDateTime().toString());
+
+        if (query.exec()) {
+            outputText->append("Success: Recorded " + inputStudentName->text());
+            onClear();
+        }
+    }
+
+    void onSearch() {
+        QSqlQuery query;
+        query.prepare("SELECT name, status FROM attendance WHERE id = :id");
+        query.bindValue(":id", inputSearchID->text());
+        if (query.exec() && query.next()) {
+            outputText->append("Found: " + query.value(0).toString() + " | " + query.value(1).toString());
+        } else {
+            outputText->append("No record found for ID: " + inputSearchID->text());
+        }
+    }
+
+    void onViewAll() {
+        QSqlQuery query("SELECT id, name, status FROM attendance");
+        outputText->clear();
+        while (query.next()) {
+            outputText->append(QString("%1 | %2 | %3")
+                                   .arg(query.value(0).toString())
+                                   .arg(query.value(1).toString())
+                                   .arg(query.value(2).toString()));
+        }
+    }
+
+    void onClear() {
+        inputStudentID->clear();
+        inputStudentName->clear();
+        inputSearchID->clear();
+    }
+};
+
+int main(int argc, char *argv[]) {
+    QApplication a(argc, argv);
+    AttendanceWindow w;
+    w.show();
+    return a.exec();
+}
+
+#include "main.moc"

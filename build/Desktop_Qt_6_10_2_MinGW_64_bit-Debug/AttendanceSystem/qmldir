@@ -1,0 +1,6 @@
+module AttendanceSystem
+typeinfo appAttendanceSystem.qmltypes
+prefer :/qt/qml/AttendanceSystem/
+Main 254.0 Main.qml
+depends QtQuick
+
